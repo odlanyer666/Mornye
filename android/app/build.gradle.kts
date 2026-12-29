@@ -195,6 +195,9 @@ android {
         }
 
         release {
+            // Test branch only: installs next to the official app.
+            applicationIdSuffix = ".prueba"
+            versionNameSuffix = "-prueba"
             // For local builds: use release signing if key.properties exists
             // For CI builds: APK is signed by GitHub Action after build
             signingConfig = if (keystorePropertiesFile.exists()) {
