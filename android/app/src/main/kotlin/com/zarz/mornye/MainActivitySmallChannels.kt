@@ -42,6 +42,27 @@ internal fun MainActivity.registerConcertCalendarChannel(messenger: BinaryMessen
     }
 }
 
+/**
+ * One UI's own media output panel. Android's switcher opens on Galaxy phones too, but there it
+ * can ignore a tap on a connected Bluetooth speaker and changes to its volume. The panel is not
+ * a public API, so the caller falls back to Android's switcher when it does not open.
+ */
+private fun MainActivity.showSamsungMediaOutput(): Boolean {
+    if (!Build.MANUFACTURER.equals("samsung", ignoreCase = true)) return false
+    return try {
+        startActivity(
+            Intent().setClassName(
+                "com.samsung.android.mdx.quickboard",
+                "com.samsung.android.mdx.quickboard.view.MediaActivity",
+            ),
+        )
+        true
+    } catch (_: Exception) {
+        // Missing or no longer exported in this One UI version.
+        false
+    }
+}
+
 internal fun MainActivity.registerAudioOutputChannel(messenger: BinaryMessenger) {
     audioOutputChannel = MethodChannel(messenger, "com.zarz.mornye/audio_output").also { channel ->
         channel.setMethodCallHandler { call, result ->
@@ -49,11 +70,11 @@ internal fun MainActivity.registerAudioOutputChannel(messenger: BinaryMessenger)
                 result.notImplemented()
             } else {
                 try {
-                    val shown = Build.VERSION.SDK_INT >= 34 && try {
+                    val shown = showSamsungMediaOutput() || (Build.VERSION.SDK_INT >= 34 && try {
                         android.media.MediaRouter2.getInstance(this).showSystemOutputSwitcher()
                     } catch (_: Exception) {
                         false
-                    }
+                    })
                     if (!shown) {
                         // Older releases and unavailable system pickers still offer Bluetooth settings.
                         startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
