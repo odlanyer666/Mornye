@@ -11628,5 +11628,13 @@
   "lockPlayerIdleSubtitle": "La canción que suena mientras nadie usa el ordenador",
   "lockPlayerIdleShow": "Mostrar cuando el ordenador está en reposo",
   "lockPlayerIdleShowSubtitle": "Mientras suena una canción en la ventana de Mornye. Cualquier movimiento la cierra.",
-  "lockPlayerIdleAfter": "Mostrar después de"
+  "lockPlayerIdleAfter": "Mostrar después de",
+  "audioOutputCastNothingFound": "Aún no se han encontrado dispositivos. Comprueba que el televisor o el altavoz esté encendido y en la misma red Wi-Fi que este dispositivo.",
+  "audioOutputCastDescription": "Dispositivos {kinds} en la misma red Wi-Fi",
+  "audioOutputCastOther": "Otros televisores y altavoces",
+  "audioOutputCastKindList": "{first} y {last}",
+  "audioOutputCastNetworkUnavailable": "No se puede acceder a los dispositivos de transmisión. Comprueba el acceso a la red local.",
+  "audioOutputCastSearching": "Buscando dispositivos {kinds}…",
+  "audioOutputBluosPrimary": "Selecciona el reproductor principal de este grupo BluOS.",
+  "audioOutputBluosSetup": "Configura primero este reproductor en la app BluOS."
 }
