@@ -59,8 +59,9 @@ internal fun MainActivity.registerAudioOutputChannel(messenger: BinaryMessenger)
                         startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
                     }
                     result.success(true)
-                } catch (_: Exception) {
-                    result.success(false)
+                } catch (error: Exception) {
+                    // The reason reaches the app's log; the player shows its message.
+                    result.error("audio_output_unavailable", error.toString(), null)
                 }
             }
         }
@@ -94,9 +95,9 @@ internal fun MainActivity.registerSurfaceChannel(flutterEngine: FlutterEngine) {
     surfaceListener = listener
 }
 
-internal fun MainActivity.unregisterSurfaceChannel() {
+internal fun MainActivity.unregisterSurfaceChannel(ownsChannel: Boolean) {
     surfaceListener?.let { surfaceRenderer?.removeIsDisplayingFlutterUiListener(it) }
-    surfaceChannel?.setMethodCallHandler(null)
+    if (ownsChannel) surfaceChannel?.setMethodCallHandler(null)
     surfaceChannel = null
     surfaceRenderer = null
     surfaceListener = null

@@ -4,6 +4,7 @@
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart' show setEquals;
+import 'package:mornye/services/audio_route_info.dart';
 import 'package:mornye/services/autoplay_personalization.dart'
     show AutoplayOutput;
 
@@ -115,13 +116,35 @@ String? wirelessOutputName(Set<AudioDevice> devices) {
   return null;
 }
 
-/// [wirelessOutputName] of the audio session's devices, now and after every
-/// change. Ends without a value where the platform cannot list them.
+/// The wireless device music plays on, given the [connected] one and the
+/// current [route]. A speaker can stay connected while Android plays on the
+/// phone, so its route decides there. Releases before Android 13 do not tell
+/// the route with several outputs, and other platforms list only the active
+/// ones: the connected device stands for both.
+String? routedWirelessOutputName(String? connected, AudioRouteInfo? route) {
+  final device = route?.device;
+  if (connected == null || route?.platform != 'android' || device == null) {
+    return connected;
+  }
+  if (device.type == 'other') return connected;
+  if (!device.isBluetooth) return null;
+  return device.name.isEmpty ? connected : device.name;
+}
+
+Future<String?> _routedName(Set<AudioDevice> devices) async {
+  final connected = wirelessOutputName(devices);
+  if (connected == null) return null;
+  return routedWirelessOutputName(connected, await readAudioRouteInfo());
+}
+
+/// The wireless device music plays on, now and after every change of the
+/// audio session's devices. Ends without a value where the platform cannot
+/// list them.
 Stream<String?> wirelessOutputNames() async* {
   try {
     final session = await AudioSession.instance;
-    yield wirelessOutputName(await session.getDevices());
-    yield* session.devicesStream.map(wirelessOutputName);
+    yield await _routedName(await session.getDevices());
+    yield* session.devicesStream.asyncMap(_routedName);
   } on Object {
     return;
   }

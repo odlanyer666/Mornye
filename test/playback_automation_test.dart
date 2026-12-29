@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mornye/models/settings.dart';
+import 'package:mornye/services/audio_route_info.dart';
 import 'package:mornye/services/autoplay_personalization.dart'
     show AutoplayOutput;
 import 'package:mornye/services/playback_automation.dart';
@@ -768,6 +769,56 @@ void main() {
         }),
         isNull,
       );
+    });
+
+    test('follows the Android route while a speaker stays connected', () {
+      AudioRouteInfo route(String type, {String name = '', String? platform}) =>
+          AudioRouteInfo(
+            platform: platform ?? 'android',
+            device: AudioRouteDevice(type: type, name: name),
+          );
+      const connected = 'Kitchen speaker';
+
+      expect(routedWirelessOutputName(connected, route('speaker')), isNull);
+      expect(
+        routedWirelessOutputName(connected, route('wired_headphones')),
+        isNull,
+      );
+      expect(
+        routedWirelessOutputName(connected, route('bluetooth')),
+        connected,
+      );
+      expect(
+        routedWirelessOutputName(
+          connected,
+          route('bluetooth_le', name: 'Earbuds'),
+        ),
+        'Earbuds',
+      );
+    });
+
+    test('keeps the connected device where the route is unknown', () {
+      const connected = 'Kitchen speaker';
+
+      expect(routedWirelessOutputName(connected, null), connected);
+      expect(
+        routedWirelessOutputName(
+          connected,
+          const AudioRouteInfo(platform: 'android'),
+        ),
+        connected,
+      );
+      expect(
+        routedWirelessOutputName(
+          connected,
+          const AudioRouteInfo(
+            platform: 'ios',
+            device: AudioRouteDevice(type: 'speaker'),
+          ),
+        ),
+        connected,
+      );
+      expect(routedWirelessOutputName(null, null), isNull);
     });
   });
 }

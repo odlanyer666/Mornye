@@ -63,6 +63,9 @@ internal fun backendMethodDispatcher(method: String): CoroutineDispatcher = when
     else -> Dispatchers.Main
 }
 
+// The activity whose handlers the shared engine's channels hold now.
+private var channelOwner: WeakReference<MainActivity>? = null
+
 // Android runs it as MornyeActivity. ".MainActivity" is now a launcher alias.
 open class MainActivity: DiscordRpcActivity() {
     // Mirrors audio_service's AudioServiceFragmentActivity: the shared engine
@@ -652,16 +655,23 @@ open class MainActivity: DiscordRpcActivity() {
             pendingSafTreeResult = null
             pending?.success(null)
         }
-        concertCalendarChannel?.setMethodCallHandler(null)
+        // The engine and its channels outlive an activity. Android can destroy
+        // this one after its replacement registered the same channels, and
+        // clearing them then would leave the replacement without handlers.
+        val ownsChannels = channelOwner?.get() === this
+        if (ownsChannels) {
+            concertCalendarChannel?.setMethodCallHandler(null)
+            audioOutputChannel?.setMethodCallHandler(null)
+            systemBarsChannel?.setMethodCallHandler(null)
+            appIconChannel?.setMethodCallHandler(null)
+            channelOwner = null
+        }
         concertCalendarChannel = null
-        audioOutputChannel?.setMethodCallHandler(null)
         audioOutputChannel = null
-        systemBarsChannel?.setMethodCallHandler(null)
         systemBarsChannel = null
-        appIconChannel?.setMethodCallHandler(null)
         appIconChannel = null
         stopWaitingForFirstFrame?.invoke()
-        unregisterSurfaceChannel()
+        unregisterSurfaceChannel(ownsChannels)
         libraryStorageReceiver?.let {
             try {
                 unregisterReceiver(it)
@@ -695,6 +705,7 @@ open class MainActivity: DiscordRpcActivity() {
         onBackPressedDispatcher.addCallback(this, flutterBackCallback!!)
 
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        channelOwner = WeakReference(this)
         registerConcertCalendarChannel(messenger)
         registerAudioOutputChannel(messenger)
         registerSystemBarsChannel(messenger)

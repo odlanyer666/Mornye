@@ -17,7 +17,12 @@ final wirelessOutputNameProvider = StreamProvider.autoDispose<String?>((ref) {
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
-  return mobile ? wirelessOutputNames() : const Stream.empty();
+  if (!mobile) return const Stream.empty();
+  // The system's output picker moves music between connected devices without
+  // a change in their list. It covers the app, so read the route after it.
+  final returns = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(returns.dispose);
+  return wirelessOutputNames();
 });
 
 /// "Playing on (device)" for a Cast receiver or a wireless speaker, in the

@@ -11,6 +11,13 @@ first: the dialog stops at 2000 characters in versions before 5.4.5 and at
 Versions 4.9.7 to 5.4.0 have their notes on the
 [releases page](https://github.com/mornyeapp/Mornye/releases).
 
+## [Unreleased]
+
+### Fixed
+
+- **Audio output on Android**: *This device and Bluetooth* could stop opening the system's output picker until you restarted the app. It now keeps working.
+- **The speaker under the player on Android**: When you move the music from a Bluetooth speaker back to the phone, the player no longer says it still plays on the speaker.
+
 ## [5.6.1] - 2026-12-28
 
 ### Added

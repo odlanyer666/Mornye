@@ -109,10 +109,12 @@ class _AudioOutputButtonState extends State<AudioOutputButton> {
         case _OutputChoice.otherCast || _OutputChoice.linkDevices:
           opened = true;
       }
-    } on PlatformException {
+    } on PlatformException catch (error) {
       // Show a visible failure instead of leaving an unresponsive control.
-    } on MissingPluginException {
+      AppLogger('AudioOutput').w('The output picker failed: $error');
+    } on MissingPluginException catch (error) {
       // The native bridge is not available on unsupported builds.
+      AppLogger('AudioOutput').w('No native output picker: $error');
     } on LocalNetworkPermissionException {
       // The picker can be opened again after network access is granted.
     } on Object catch (error) {
