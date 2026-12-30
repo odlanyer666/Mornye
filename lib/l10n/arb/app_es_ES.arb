@@ -11636,5 +11636,12 @@
   "audioOutputCastNetworkUnavailable": "No se puede acceder a los dispositivos de transmisión. Comprueba el acceso a la red local.",
   "audioOutputCastSearching": "Buscando dispositivos {kinds}…",
   "audioOutputBluosPrimary": "Selecciona el reproductor principal de este grupo BluOS.",
-  "audioOutputBluosSetup": "Configura primero este reproductor en la app BluOS."
+  "audioOutputBluosSetup": "Configura primero este reproductor en la app BluOS.",
+  "confirmLoudVolumeTitle": "¿Subir el volumen?",
+  "confirmLoudVolumeMessage": "Un volumen superior al {level} puede dañar tu audición. ¿Quieres continuar?",
+  "confirmLoudVolumeContinue": "Continuar",
+  "confirmLoudVolume": "Confirmar volumen alto",
+  "confirmLoudVolumeDescription": "Pregunta antes de que la barra de volumen supere el nivel que elijas. No afecta a los botones de volumen.",
+  "confirmLoudVolumeLevel": "Preguntar por encima del",
+  "confirmLoudVolumeHint": "Pregunta antes de que la barra de volumen supere tu nivel. No afecta a los botones."
 }
